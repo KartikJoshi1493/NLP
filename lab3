@@ -1,0 +1,178 @@
+
+# ==================================================
+# LAB 3: MORPHOLOGICAL PARSER USING FST
+# ==================================================
+
+# ===== INSTALLATION =====
+# No external libraries required.
+# Python 3.x is sufficient.
+
+# ===== COMPLETE PYTHON CODE =====
+
+class MorphologicalFST:
+
+    def __init__(self):
+
+        # Known root nouns
+        self.nouns = {
+            "cat", "dog", "book", "box", "class",
+            "baby", "city", "car", "apple", "student"
+        }
+
+        # Known root verbs
+        self.verbs = {
+            "walk", "jump", "play", "work", "run",
+            "talk", "study", "make", "read", "write"
+        }
+
+    def analyze(self, word):
+
+        word = word.lower()
+
+        # 1. Present Participle (-ing)
+        if word.endswith("ing"):
+
+            root = word[:-3]
+
+            if root in self.verbs:
+                return {
+                    "Word": word,
+                    "Root": root,
+                    "Category": "Verb",
+                    "Feature": "Present Participle (-ing)"
+                }
+
+            if root + "e" in self.verbs:
+                return {
+                    "Word": word,
+                    "Root": root + "e",
+                    "Category": "Verb",
+                    "Feature": "Present Participle (-ing)"
+                }
+
+        # 2. Past Tense (-ed)
+        if word.endswith("ed"):
+
+            root = word[:-2]
+
+            if root in self.verbs:
+                return {
+                    "Word": word,
+                    "Root": root,
+                    "Category": "Verb",
+                    "Feature": "Past Tense (-ed)"
+                }
+
+            if root.endswith("i") and (root[:-1] + "y") in self.verbs:
+                return {
+                    "Word": word,
+                    "Root": root[:-1] + "y",
+                    "Category": "Verb",
+                    "Feature": "Past Tense (-ed)"
+                }
+
+        # 3. Plural / Third Person Singular (-ies)
+        if word.endswith("ies"):
+
+            root = word[:-3] + "y"
+
+            if root in self.nouns:
+                return {
+                    "Word": word,
+                    "Root": root,
+                    "Category": "Noun",
+                    "Feature": "Plural (-ies)"
+                }
+
+            if root in self.verbs:
+                return {
+                    "Word": word,
+                    "Root": root,
+                    "Category": "Verb",
+                    "Feature": "Third Person Singular"
+                }
+
+        # 4. Plural (-es)
+        if word.endswith("es") and word[:-2] in self.nouns:
+
+            return {
+                "Word": word,
+                "Root": word[:-2],
+                "Category": "Noun",
+                "Feature": "Plural (-es)"
+            }
+
+        # 5. Plural / Third Person Singular (-s)
+        if word.endswith("s"):
+
+            root = word[:-1]
+
+            if root in self.nouns:
+                return {
+                    "Word": word,
+                    "Root": root,
+                    "Category": "Noun",
+                    "Feature": "Plural (-s)"
+                }
+
+            if root in self.verbs:
+                return {
+                    "Word": word,
+                    "Root": root,
+                    "Category": "Verb",
+                    "Feature": "3rd Person Singular (-s)"
+                }
+
+        # 6. Base Singular Noun
+        if word in self.nouns:
+            return {
+                "Word": word,
+                "Root": word,
+                "Category": "Noun",
+                "Feature": "Singular"
+            }
+
+        # 7. Base Form Verb
+        if word in self.verbs:
+            return {
+                "Word": word,
+                "Root": word,
+                "Category": "Verb",
+                "Feature": "Base Form"
+            }
+
+        # 8. Unknown Word
+        return {
+            "Word": word,
+            "Root": "Unknown",
+            "Category": "Unknown",
+            "Feature": "Not Recognized"
+        }
+
+
+# Create FST object
+fst = MorphologicalFST()
+
+# Test words
+test_words = [
+    "cat", "cats", "boxes", "babies",
+    "walk", "walked", "playing", "runs",
+    "studies", "making", "unknown"
+]
+
+# Display results
+print(f"{'WORD':10} | {'ROOT':8} | {'CATEGORY':8} | FEATURE")
+print("-" * 65)
+
+for word in test_words:
+
+    result = fst.analyze(word)
+
+    print(
+        f"{result['Word']:10} | "
+        f"{result['Root']:8} | "
+        f"{result['Category']:8} | "
+        f"{result['Feature']}"
+    )
+
+print("\nLab 3 completed successfully!")
