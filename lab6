@@ -1,0 +1,89 @@
+
+# ==================================================
+# LAB 6: SEMANTIC ROLE IDENTIFICATION
+# USING DEPENDENCY PARSING
+# ==================================================
+
+# ===== INSTALLATION COMMANDS =====
+
+# VS CODE TERMINAL:
+# python -m pip install spacy
+# python -m spacy download en_core_web_sm
+
+# JUPYTER NOTEBOOK:
+# %pip install spacy
+# !python -m spacy download en_core_web_sm
+
+# GOOGLE COLAB:
+# !pip install spacy
+# !python -m spacy download en_core_web_sm
+
+
+# ===== COMPLETE PYTHON CODE =====
+
+import spacy
+
+# Load English dependency parsing model
+try:
+    nlp = spacy.load("en_core_web_sm")
+except OSError:
+    raise SystemExit(
+        "spaCy model not found. Run this command in terminal:\n"
+        "python -m spacy download en_core_web_sm"
+    )
+
+
+# Function to identify semantic roles
+def identify_roles(sentence):
+
+    doc = nlp(sentence)
+
+    agent = []
+    patient = []
+    instrument = []
+
+    for token in doc:
+
+        # Identify Agent and Patient
+        if token.dep_ in ("nsubj", "nsubjpass"):
+
+            if token.dep_ == "nsubjpass":
+                patient.append(token.text)
+            else:
+                agent.append(token.text)
+
+        # Identify direct object as Patient
+        if token.dep_ in ("dobj", "obj"):
+            patient.append(token.text)
+
+        # Identify Instrument using "with"
+        if token.dep_ == "prep" and token.text.lower() == "with":
+
+            for child in token.children:
+
+                if child.dep_ in ("pobj", "obj"):
+                    instrument.append(child.text)
+
+    # Display results
+    print("Sentence:", sentence)
+    print("Agent:", ", ".join(agent) or "Not identified")
+    print("Patient:", ", ".join(patient) or "Not identified")
+    print("Instrument:", ", ".join(instrument) or "Not specified")
+    print("-" * 40)
+
+
+# Sample sentences
+sentences = [
+    "Ram cuts the apple with a knife.",
+    "Sita opens the door with a key.",
+    "The boy kicks the ball.",
+    "The chef chops vegetables with a knife."
+]
+
+
+# Test all sentences
+for sentence in sentences:
+    identify_roles(sentence)
+
+
+print("\nLab 6 completed successfully!")
