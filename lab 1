@@ -1,0 +1,119 @@
+python -m pip install nltk spacy
+python -m spacy download en_core_web_sm
+%pip install nltk spacy
+!python -m spacy download en_core_web_sm
+
+import nltk
+import spacy
+import re
+from nltk.corpus import wordnet
+
+# Download required NLTK resources
+nltk.download("wordnet", quiet=True)
+
+# Load spaCy English model
+try:
+    nlp = spacy.load("en_core_web_sm")
+except OSError:
+    raise RuntimeError(
+        "spaCy English model missing. Run: "
+        "python -m spacy download en_core_web_sm"
+    )
+
+
+# 1. Lexical Ambiguity Detection & Resolution
+
+def detect_and_resolve_lexical(word, sentence):
+
+    synsets = wordnet.synsets(word)
+
+    print("\n--- LEXICAL AMBIGUITY ---")
+    print(f"Word: {word} | Meanings: {len(synsets)}")
+
+    for i, syn in enumerate(synsets[:3], 1):
+        print(f"{i}. {syn.definition()}")
+
+    financial = {
+        "money", "deposit", "account", "loan",
+        "cash", "credit", "finance"
+    }
+
+    river = {
+        "river", "water", "shore", "boat",
+        "fishing", "stream"
+    }
+
+    # Convert sentence into clean words
+    words = set(re.findall(r"\b\w+\b", sentence.lower()))
+
+    financial_score = len(words & financial)
+    river_score = len(words & river)
+
+    if financial_score > river_score:
+        print("Rule-Based Resolution: BANK = Financial Institution")
+
+    elif river_score > financial_score:
+        print("Rule-Based Resolution: BANK = River Bank")
+
+    else:
+        print("Rule-Based Resolution: Meaning is unclear")
+
+
+# 2. Syntactic & Statistical NLP Analysis
+
+def syntactic_and_statistical_analysis(sentence):
+
+    doc = nlp(sentence)
+
+    print("\n--- SYNTACTIC & STATISTICAL ANALYSIS ---")
+    print(f"{'WORD':12}{'POS':8}{'DEP':10}{'HEAD':12}")
+
+    for token in doc:
+        print(
+            f"{token.text:12}"
+            f"{token.pos_:8}"
+            f"{token.dep_:10}"
+            f"{token.head.text:12}"
+        )
+
+    if "with a telescope" in sentence.lower():
+        print(
+            "Ambiguous phrase: 'with a telescope' -> "
+            "(1) Speaker used telescope "
+            "(2) Man had telescope"
+        )
+
+
+# 3. Semantic Ambiguity Detection
+
+def detect_semantic_ambiguity(sentence):
+
+    print("\n--- SEMANTIC AMBIGUITY ---")
+
+    lower_sentence = sentence.lower()
+
+    if "every" in lower_sentence and "a " in lower_sentence:
+        print(
+            f"Detected in '{sentence}': "
+            "(1) Same book "
+            "(2) Different book per student"
+        )
+
+    else:
+        print("No predefined semantic ambiguity pattern detected.")
+
+
+# Main Program
+
+detect_and_resolve_lexical(
+    "bank",
+    "I deposited money in the bank."
+)
+
+syntactic_and_statistical_analysis(
+    "I saw the man with a telescope."
+)
+
+detect_semantic_ambiguity(
+    "Every student read a book."
+)
