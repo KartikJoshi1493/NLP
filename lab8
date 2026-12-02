@@ -1,0 +1,117 @@
+
+# ==========================================================
+# INSTALLATION COMMANDS
+# ==========================================================
+
+# VS CODE TERMINAL:
+# python -m pip install --upgrade pip
+# python -m pip install scikit-learn
+
+# JUPYTER NOTEBOOK:
+# %pip install scikit-learn
+
+# GOOGLE COLAB:
+# !pip install scikit-learn
+
+
+# ==========================================================
+# LAB 8: SENTIMENT ANALYSIS USING NAIVE BAYES
+# ==========================================================
+
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score, classification_report
+
+
+# Sample IMDb Movie Reviews Dataset
+# 1 = Positive, 0 = Negative
+
+reviews = [
+    ("An absolute masterpiece with brilliant acting and a gripping storyline.", 1),
+    ("Fantastic cinematography, wonderful direction, and truly emotional performances.", 1),
+    ("One of the best films of the year, highly entertaining and inspiring.", 1),
+    ("Great pacing and superb character development throughout the movie.", 1),
+    ("A heartwarming and thrilling cinema experience with outstanding music.", 1),
+    ("Excellent script and phenomenal cast make this movie unforgettable.", 1),
+
+    ("Terrible plot, wooden acting, and a complete waste of two hours.", 0),
+    ("Boring, predictable, and poorly directed with awful dialogue.", 0),
+    ("The worst movie I have seen this year, dull and uninspired.", 0),
+    ("Disappointing script and weak performances ruined the entire film.", 0),
+    ("Awful editing and a painful, dragged-out storyline that makes no sense.", 0),
+    ("Completely unwatchable film with terrible pacing and bad visual effects.", 0)
+]
+
+
+# Separate reviews and labels
+
+texts = [r[0] for r in reviews]
+labels = [r[1] for r in reviews]
+
+
+# Split dataset into training and testing data
+
+X_train, X_test, y_train, y_test = train_test_split(
+    texts,
+    labels,
+    test_size=0.33,
+    random_state=42,
+    stratify=labels
+)
+
+
+# Convert text into numerical TF-IDF vectors
+
+vectorizer = TfidfVectorizer(stop_words="english")
+
+X_train_tfidf = vectorizer.fit_transform(X_train)
+X_test_tfidf = vectorizer.transform(X_test)
+
+
+# Initialize and train Naive Bayes classifier
+
+clf = MultinomialNB()
+clf.fit(X_train_tfidf, y_train)
+
+
+# Predict sentiment on test data
+
+y_pred = clf.predict(X_test_tfidf)
+
+
+# Evaluate model performance
+
+print("Test Accuracy:",
+      accuracy_score(y_test, y_pred) * 100, "%")
+
+print("\nCLASSIFICATION REPORT:")
+
+print(classification_report(
+    y_test,
+    y_pred,
+    target_names=["Negative", "Positive"]
+))
+
+
+# Predict sentiment on new reviews
+
+sample_reviews = [
+    "Brilliant direction and a wonderful, inspiring story!",
+    "Boring and terrible film, a complete waste of time."
+]
+
+sample_preds = clf.predict(
+    vectorizer.transform(sample_reviews)
+)
+
+
+# Display predictions
+
+print("\nPREDICTIONS ON NEW REVIEWS:")
+
+for rev, pred in zip(sample_reviews, sample_preds):
+
+    sentiment = "POSITIVE" if pred == 1 else "NEGATIVE"
+
+    print(f"Review: '{rev}' -> Predicted Sentiment: {sentiment}")
