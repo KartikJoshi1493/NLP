@@ -1,0 +1,121 @@
+python -m pip install --upgrade pip
+python -m pip install nltk spacy
+python -m spacy download en_core_web_sm
+%pip install nltk spacy
+!python -m spacy download en_core_web_sm
+!pip install nltk spacy
+!python -m spacy download en_core_web_sm
+
+import nltk
+import spacy
+
+from nltk.tokenize import word_tokenize
+from nltk.corpus import stopwords
+from nltk.stem import PorterStemmer, WordNetLemmatizer
+from nltk import pos_tag
+
+# Download required NLTK resources
+resources = [
+    "punkt",
+    "punkt_tab",
+    "stopwords",
+    "wordnet",
+    "averaged_perceptron_tagger_eng"
+]
+
+for resource in resources:
+    nltk.download(resource, quiet=True)
+
+# Load spaCy English model
+try:
+    nlp = spacy.load("en_core_web_sm")
+except OSError:
+    raise SystemExit(
+        "spaCy model missing. Run this command in your terminal:\n"
+        "python -m spacy download en_core_web_sm\n"
+        "Then run the program again."
+    )
+
+# ----------------------------------
+# 1. Tokenization and Stopword Removal
+# ----------------------------------
+
+text = (
+    "The students are studying NLP. "
+    "They are learning different concepts and writing programs."
+)
+
+words = word_tokenize(text)
+
+stop_words = set(stopwords.words("english"))
+
+filtered = [
+    word for word in words
+    if word.lower() not in stop_words
+]
+
+print("TOKENS:")
+print(words)
+
+print("\nAFTER STOPWORD REMOVAL:")
+print(filtered)
+
+# ----------------------------------
+# 2. Stemming and Lemmatization
+# ----------------------------------
+
+stemmer = PorterStemmer()
+lemmatizer = WordNetLemmatizer()
+
+stemmed = [
+    stemmer.stem(word) if word.isalpha() else word
+    for word in filtered
+]
+
+lemmatized = [
+    lemmatizer.lemmatize(word.lower()) if word.isalpha() else word
+    for word in filtered
+]
+
+print("\nAFTER STEMMING:")
+print(stemmed)
+
+print("\nAFTER LEMMATIZATION:")
+print(lemmatized)
+
+# ----------------------------------
+# 3. POS Tagging
+# ----------------------------------
+
+pos_text = "Reva is learning Natural Language Processing in Collage"
+
+pos_tags = pos_tag(word_tokenize(pos_text))
+
+print("\nPOS TAGGING:")
+for word, tag in pos_tags:
+    print(word, ":", tag)
+
+# ----------------------------------
+# 4. Named Entity Recognition (NER)
+# ----------------------------------
+
+ner_text = (
+    "Kartik Joshi studies at D. Y. Patil "
+    "International University in Pune, India."
+)
+
+doc = nlp(ner_text)
+
+print("\nNAMED ENTITIES:")
+
+if doc.ents:
+    for ent in doc.ents:
+        print(
+            "Entity:", ent.text,
+            "| Label:", ent.label_,
+            "| Description:", spacy.explain(ent.label_)
+        )
+else:
+    print("No named entities detected.")
+
+print("\nLab 2 completed successfully!")
