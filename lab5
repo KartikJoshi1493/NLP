@@ -1,0 +1,51 @@
+
+# ==================================================
+# LAB 5: WORD SENSE DISAMBIGUATION USING LESK
+# ==================================================
+
+# ===== INSTALLATION COMMANDS =====
+
+# VS CODE TERMINAL:
+# python -m pip install nltk
+
+# JUPYTER NOTEBOOK:
+# %pip install nltk
+
+# GOOGLE COLAB:
+# !pip install nltk
+
+
+# ===== COMPLETE PYTHON CODE =====
+
+import nltk
+from nltk.wsd import lesk
+from nltk.tokenize import word_tokenize
+
+# Download required NLTK resources
+nltk.download("wordnet", quiet=True)
+nltk.download("punkt", quiet=True)
+nltk.download("punkt_tab", quiet=True)
+
+# Input sentence
+sentence = "I went to the bank to deposit my money."
+
+# Ambiguous word
+ambiguous_word = "bank"
+
+# Tokenize the sentence
+tokens = word_tokenize(sentence)
+
+# Apply Lesk algorithm
+sense = lesk(tokens, ambiguous_word)
+
+# Display results
+print("Sentence:", sentence)
+print("Ambiguous word:", ambiguous_word)
+
+if sense:
+    print("Selected sense:", sense.name())
+    print("Definition:", sense.definition())
+else:
+    print("No sense found.")
+
+print("\nLab 5 completed successfully!")
