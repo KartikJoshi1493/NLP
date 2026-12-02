@@ -1,0 +1,94 @@
+
+# ==================================================
+# LAB 7: TEXTRANK FOR TEXT SUMMARIZATION
+# ==================================================
+
+# ===== INSTALLATION COMMANDS =====
+
+# VS CODE TERMINAL:
+# python -m pip install numpy networkx nltk scikit-learn
+
+# JUPYTER NOTEBOOK:
+# %pip install numpy networkx nltk scikit-learn
+
+# GOOGLE COLAB:
+# !pip install numpy networkx nltk scikit-learn
+
+
+# ===== COMPLETE PYTHON CODE =====
+
+import numpy as np
+import networkx as nx
+import nltk
+
+from nltk.tokenize import sent_tokenize
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+# Download required NLTK resources
+nltk.download("punkt", quiet=True)
+nltk.download("punkt_tab", quiet=True)
+
+# Input news article
+article = """
+India's space agency ISRO successfully launched a new communication satellite from
+Sriharikota on Saturday.
+The mission aimed to expand high-speed broadband connectivity across rural and
+remote regions of the country.
+Scientists at the mission control center confirmed that the satellite entered its
+intended geostationary transfer orbit smoothly.
+Prime Minister congratulated the ISRO team for achieving another milestone in
+indigenous space technology.
+The new satellite carries advanced transponders capable of supporting telemedicine,
+distance education, and disaster management services.
+Officials stated that the satellite will become fully operational after completing
+three orbit-raising maneuvers over the next week.
+"""
+
+# 1. Sentence Tokenization
+sentences = [
+    s.strip() for s in sent_tokenize(article.strip())
+]
+
+# 2. TF-IDF Matrix
+vectorizer = TfidfVectorizer(stop_words="english")
+tfidf_matrix = vectorizer.fit_transform(sentences)
+
+# 3. Cosine Similarity
+sim_matrix = cosine_similarity(tfidf_matrix)
+
+# Remove self-similarity
+np.fill_diagonal(sim_matrix, 0)
+
+# 4. Build Graph and Calculate TextRank Scores
+nx_graph = nx.from_numpy_array(sim_matrix)
+scores = nx.pagerank(nx_graph)
+
+# 5. Rank Sentences
+ranked = sorted(
+    ((scores[i], i, sentence)
+     for i, sentence in enumerate(sentences)),
+    reverse=True
+)
+
+# Display TextRank scores
+print("SENTENCE TEXTRANK SCORES:")
+
+for score, idx, sentence in ranked:
+    print(
+        f"[Sent {idx + 1}] Score: {score:.4f} -> {sentence}"
+    )
+
+# 6. Generate Top-2 Extractive Summary
+top_indices = sorted(
+    [idx for _, idx, _ in ranked[:2]]
+)
+
+summary = " ".join(
+    [sentences[i] for i in top_indices]
+)
+
+print("\nGENERATED EXTRACTIVE SUMMARY (TOP 2 SENTENCES):")
+print(summary)
+
+print("\nLab 7 completed successfully!")
