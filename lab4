@@ -1,0 +1,67 @@
+
+# ==================================================
+# LAB 4: N-GRAM LANGUAGE MODEL
+# ==================================================
+
+# ===== INSTALLATION COMMANDS =====
+
+# VS CODE TERMINAL:
+# python -m pip install nltk
+
+# JUPYTER NOTEBOOK:
+# %pip install nltk
+
+# GOOGLE COLAB:
+# !pip install nltk
+
+
+# ===== COMPLETE PYTHON CODE =====
+
+from collections import Counter
+from nltk.util import ngrams
+import nltk
+
+# Download required NLTK resources
+nltk.download("punkt", quiet=True)
+nltk.download("punkt_tab", quiet=True)
+
+# Sample text corpus
+text = """
+Natural Language Processing (NLP) is a subfield of artificial intelligence (AI) and
+computational linguistics that enables computers to understand, interpret, and
+generate human language in text or speech form. It combines linguistic rules,
+statistical models, and machine learning—including deep learning—to bridge the gap
+between human communication and computer understanding.
+"""
+
+# Convert text to lowercase and tokenize
+words = nltk.word_tokenize(text.lower())
+
+print("TOKENS:")
+print(words)
+
+
+# Function to generate N-gram model
+def generate_ngram_model(words, n):
+    return Counter(ngrams(words, n))
+
+
+# Generate Unigram, Bigram, Trigram and 4-Gram
+models = [
+    (1, "UNIGRAM"),
+    (2, "BIGRAM"),
+    (3, "TRIGRAM"),
+    (4, "4-GRAM")
+]
+
+for n, name in models:
+
+    counts = generate_ngram_model(words, n)
+
+    print(f"\n--- {name} MODEL (Top 6 Entries) ---")
+
+    for gram, count in list(counts.items())[:6]:
+        print(gram, ":", count)
+
+
+print("\nLab 4 completed successfully!")
